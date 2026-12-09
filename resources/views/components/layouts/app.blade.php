@@ -19,6 +19,7 @@
         ['inversiones.index', 'Inversiones 2028', '◆'],
         ['movimientos.index', 'Libro mayor', '≡'],
         ['cierre.index', 'Cierre mensual', '⇣'],
+        ['bazar.index', 'Bazar', '◈'],
         ['pampaflow.index', 'PampaFlow', '⌘'],
         ['config.index', 'Configuración', '⚙'],
     ] : [];

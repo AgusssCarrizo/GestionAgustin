@@ -20,7 +20,9 @@ function initCategorias(form) {
     const todas = JSON.parse(sel.dataset.categorias);
     const actual = sel.dataset.selected || sel.value;
     const valor = (name) => {
-        const el = form.querySelector(`[name="${name}"]:checked`) || form.querySelector(`select[name="${name}"]`);
+        const el =
+            form.querySelector(`[name="${name}"]:checked`) ||
+            form.querySelector(`select[name="${name}"], input[type="hidden"][name="${name}"]`);
         return el ? el.value : null;
     };
     const tipoFijo = sel.dataset.tipo || null;

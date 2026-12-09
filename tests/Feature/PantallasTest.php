@@ -59,7 +59,7 @@ class PantallasTest extends TestCase
             '/', '/?periodo=2020-01', '/cargar', '/cargar?tab=cobro', '/cargar?tab=cambio', '/cargar?tab=transferencia',
             '/movimientos', '/movimientos?grupo='.$grupo, "/movimientos/{$grupo}/editar",
             '/vencimientos', '/deudas', '/deudas/'.Deuda::first()->id.'/editar', '/inversiones', '/inversiones/activos/1/editar',
-            '/cierre', '/pampaflow', '/pampaflow/socios/1/editar', '/pampaflow/proyectos/1/editar',
+            '/cierre', '/bazar', '/bazar?periodo=2020-01&tipo=ingreso', '/pampaflow', '/pampaflow/socios/1/editar', '/pampaflow/proyectos/1/editar',
             '/unidades/'.UnidadNegocio::idPorSlug('bazar').'/reporte',
             '/config', '/config/cuentas', '/config/cuentas/1/edit', '/config/unidades', '/config/unidades/1/edit',
             '/config/categorias', '/config/categorias/1/edit', '/config/gastos-fijos', '/config/gastos-fijos/1/edit',
@@ -83,6 +83,22 @@ class PantallasTest extends TestCase
             'monto' => '30.000', 'tipo' => 'ingreso', 'unidad_id' => $caja->unidad_id, 'cuenta_id' => $caja->id,
         ]);
         $this->assertEqualsWithDelta($antes - 1234.56 + 30000, $caja->fresh()->saldo, 0.001);
+    }
+
+    public function test_carga_desde_la_pantalla_del_bazar(): void
+    {
+        $caja = Cuenta::where('nombre', 'Caja Bazar')->first();
+        $antes = $caja->saldo;
+        $this->actingAs($this->admin)->post('/bazar/movimiento', [
+            'monto' => '25.000', 'tipo' => 'ingreso', 'unidad_id' => $caja->unidad_id, 'cuenta_id' => $caja->id, 'fecha' => now()->toDateString(),
+        ])->assertRedirect(route('bazar.index', ['periodo' => now()->format('Y-m')]))->assertSessionHas('grupo');
+        $this->assertEqualsWithDelta($antes + 25000, $caja->fresh()->saldo, 0.001);
+        $this->actingAs($this->admin)->get('/bazar')->assertOk()->assertSee('Caja Bazar')->assertSee('Cargar en el Bazar');
+
+        // Solo acepta movimientos de la unidad Bazar.
+        $this->actingAs($this->admin)->post('/bazar/movimiento', [
+            'monto' => '10', 'tipo' => 'ingreso', 'unidad_id' => UnidadNegocio::idPorSlug('pampaflow'), 'cuenta_id' => $caja->id,
+        ])->assertStatus(422);
     }
 
     public function test_categoria_de_otra_unidad_es_rechazada(): void

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\SesionController;
+use App\Http\Controllers\BazarController;
 use App\Http\Controllers\CargaController;
 use App\Http\Controllers\CierreController;
 use App\Http\Controllers\Config;
@@ -64,6 +65,10 @@ Route::middleware('auth')->group(function () {
         // Cierre mensual (cascada)
         Route::get('/cierre', [CierreController::class, 'index'])->name('cierre.index');
         Route::post('/cierre', [CierreController::class, 'store'])->name('cierre.store');
+
+        // Bazar (Decobazar): tablero y carga de la unidad
+        Route::get('/bazar', [BazarController::class, 'index'])->name('bazar.index');
+        Route::post('/bazar/movimiento', [BazarController::class, 'storeMovimiento'])->name('bazar.movimiento');
 
         // PampaFlow: socios y proyectos
         Route::get('/pampaflow', [PampaFlowController::class, 'index'])->name('pampaflow.index');
