@@ -1,0 +1,50 @@
+# Blueprint de Render: Dashboard › New › Blueprint › elegir este repositorio.
+# La base de datos vive en Neon (PostgreSQL gratis que no vence): pegá su connection string en DB_URL.
+services:
+  - type: web
+    name: gestion-financiera
+    runtime: docker
+    plan: free
+    region: virginia          # cerca de Neon "AWS US East 1 (N. Virginia)"
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    autoDeploy: true
+    envVars:
+      - key: APP_NAME
+        value: "Gestión Financiera"
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY            # pegá la salida de: php artisan key:generate --show
+        sync: false
+      - key: APP_LOCALE
+        value: es
+      - key: APP_TIMEZONE
+        value: America/Argentina/Buenos_Aires
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_URL             # connection string DIRECTA de Neon (sin "-pooler" en el host): el pooler rompe las migraciones
+        sync: false
+      - key: ADMIN_NAME
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD     # 10+ caracteres; solo se usa en la primera instalación
+        sync: false
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: SESSION_LIFETIME
+        value: "43200"          # 30 días: no tener que loguearse a cada rato desde el celu
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: warning

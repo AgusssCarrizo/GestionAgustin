@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views';
+@source '../../app';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+@layer base {
+    html { -webkit-tap-highlight-color: transparent; }
+    body { @apply bg-slate-100 text-slate-900 antialiased; }
+    [x-cloak], .hidden-js { display: none !important; }
+}
+
+@layer components {
+    .card { @apply rounded-2xl bg-white shadow-sm ring-1 ring-slate-200; }
+    .card-pad { @apply p-4 sm:p-5; }
+    .card-title { @apply text-sm font-semibold uppercase tracking-wide text-slate-500; }
+    .label { @apply mb-1 block text-xs font-medium text-slate-600; }
+    .input { @apply block w-full rounded-xl border-0 bg-white px-3 py-2.5 text-base text-slate-900 ring-1 ring-slate-300 ring-inset placeholder:text-slate-400 focus:ring-2 focus:ring-indigo-600 focus:outline-none sm:text-sm; }
+    .input-lg { @apply py-3 text-2xl font-semibold tabular-nums sm:text-2xl; }
+    .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[.98] disabled:opacity-50 cursor-pointer; }
+    .btn-primary { @apply bg-indigo-600 text-white hover:bg-indigo-500; }
+    .btn-success { @apply bg-emerald-600 text-white hover:bg-emerald-500; }
+    .btn-danger { @apply bg-rose-600 text-white hover:bg-rose-500; }
+    .btn-light { @apply bg-white text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50; }
+    .btn-sm { @apply px-3 py-1.5 text-xs rounded-lg; }
+    .link { @apply font-medium text-indigo-600 hover:text-indigo-500; }
+    .badge { @apply inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium; }
+    .tabla { @apply w-full text-sm; }
+    .tabla th { @apply px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500; }
+    .tabla td { @apply border-t border-slate-100 px-3 py-2 align-top; }
+    .num { @apply text-right tabular-nums whitespace-nowrap; }
+    .chip { @apply cursor-pointer rounded-xl px-3 py-2 text-sm font-medium ring-1 ring-slate-300 bg-white text-slate-700 select-none; }
+    .chip-input:checked + .chip { @apply bg-indigo-600 text-white ring-indigo-600; }
+    .chip-input:focus-visible + .chip { @apply ring-2 ring-indigo-400; }
+    .progress { @apply h-2.5 w-full overflow-hidden rounded-full bg-slate-200; }
+    .progress > div { @apply h-full rounded-full bg-indigo-600; }
+}
