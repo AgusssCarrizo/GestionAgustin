@@ -20,6 +20,8 @@ return [
         'name' => env('ADMIN_NAME', 'Administrador'),
         'email' => env('ADMIN_EMAIL', 'admin@gestion.local'),
         'password' => env('ADMIN_PASSWORD', 'cambiar-esta-clave'),
+        // true: en el próximo arranque se le vuelve a asignar ADMIN_PASSWORD al usuario ADMIN_EMAIL.
+        'reset_password' => (bool) env('ADMIN_RESET_PASSWORD', false),
     ],
 
     /*

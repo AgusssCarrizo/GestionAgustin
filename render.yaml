@@ -34,6 +34,8 @@ services:
         sync: false
       - key: ADMIN_PASSWORD     # 10+ caracteres; solo se usa en la primera instalación
         sync: false
+      - key: ADMIN_RESET_PASSWORD  # poner "true" para reasignar ADMIN_PASSWORD al admin en el próximo arranque; después quitarla
+        value: "false"
       - key: SESSION_DRIVER
         value: database
       - key: SESSION_SECURE_COOKIE

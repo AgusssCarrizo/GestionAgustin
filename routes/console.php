@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 
@@ -12,13 +13,27 @@ Artisan::command('inspire', function () {
  * la estructura base si la base está vacía: nunca pisa datos reales).
  */
 Artisan::command('sistema:inicializar', function () {
-    if (\App\Models\User::query()->exists()) {
-        $this->info('El sistema ya está inicializado.');
+    $clave = (string) config('app.admin.password');
+    $claveValida = ! app()->isProduction() || (strlen($clave) >= 10 && $clave !== 'cambiar-esta-clave');
+
+    if (User::query()->exists()) {
+        if (config('app.admin.reset_password')) {
+            if (! $claveValida) {
+                $this->error('ADMIN_RESET_PASSWORD: ADMIN_PASSWORD debe tener 10+ caracteres. No se cambió nada.');
+
+                return 0;
+            }
+            $email = mb_strtolower(trim((string) config('app.admin.email')));
+            $user = User::firstOrNew(['email' => $email]);
+            $user->fill(['name' => $user->name ?: config('app.admin.name'), 'password' => $clave, 'rol' => 'admin', 'unidad_id' => null])->save();
+            $this->warn("Contraseña de {$email} restablecida desde ADMIN_PASSWORD. Quitá ADMIN_RESET_PASSWORD de las variables.");
+        } else {
+            $this->info('El sistema ya está inicializado.');
+        }
 
         return 0;
     }
-    $clave = (string) config('app.admin.password');
-    if (app()->isProduction() && (strlen($clave) < 10 || $clave === 'cambiar-esta-clave')) {
+    if (! $claveValida) {
         $this->error('Definí ADMIN_EMAIL y ADMIN_PASSWORD (10+ caracteres) antes de la primera instalación.');
 
         return 1;
