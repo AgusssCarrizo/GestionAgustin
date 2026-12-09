@@ -16,6 +16,7 @@ Artisan::command('sistema:inicializar', function () {
     $original = (string) config('app.admin.password');
     // Tolerar errores típicos al cargar la variable en el panel: espacios o comillas alrededor.
     $clave = trim(trim($original), "\"'");
+    config(['app.admin.password' => $clave]);
     if ($clave !== $original) {
         $this->warn('ADMIN_PASSWORD tenía espacios o comillas alrededor: se quitaron.');
     }
