@@ -116,6 +116,14 @@ document.addEventListener('DOMContentLoaded', () => {
         initCuentaUnidad(form);
         if (form.matches('[data-cambio]')) initCambio(form);
         if (form.matches('[data-cobro]')) initCobro(form);
+        // «Servicio mensual» implica gasto fijo.
+        form.querySelector('[data-mensual]')?.addEventListener('change', (e) => {
+            const fijo = form.querySelector('[name="tipo"][value="gasto_fijo"]');
+            if (e.target.checked && fijo && !fijo.checked) {
+                fijo.checked = true;
+                fijo.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
     });
 
     // Confirmaciones de acciones destructivas.

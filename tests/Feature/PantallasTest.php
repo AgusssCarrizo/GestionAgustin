@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Categoria;
 use App\Models\Cuenta;
 use App\Models\Deuda;
+use App\Models\GastoFijo;
 use App\Models\Movimiento;
 use App\Models\PagoFijoMes;
 use App\Models\UnidadNegocio;
@@ -59,7 +60,7 @@ class PantallasTest extends TestCase
             '/', '/?periodo=2020-01', '/cargar', '/cargar?tab=cobro', '/cargar?tab=cambio', '/cargar?tab=transferencia',
             '/movimientos', '/movimientos?grupo='.$grupo, "/movimientos/{$grupo}/editar",
             '/vencimientos', '/deudas', '/deudas/'.Deuda::first()->id.'/editar', '/inversiones', '/inversiones/activos/1/editar',
-            '/cierre', '/bazar', '/bazar?periodo=2020-01&tipo=ingreso', '/pampaflow', '/pampaflow/socios/1/editar', '/pampaflow/proyectos/1/editar',
+            '/cierre', '/bazar', '/bazar?periodo=2020-01&tipo=ingreso', '/pampaflow', '/pampaflow?periodo=2020-01', '/pampaflow/socios/1/editar', '/pampaflow/proyectos/1/editar',
             '/unidades/'.UnidadNegocio::idPorSlug('bazar').'/reporte',
             '/config', '/config/cuentas', '/config/cuentas/1/edit', '/config/unidades', '/config/unidades/1/edit',
             '/config/categorias', '/config/categorias/1/edit', '/config/gastos-fijos', '/config/gastos-fijos/1/edit',
@@ -99,6 +100,53 @@ class PantallasTest extends TestCase
         $this->actingAs($this->admin)->post('/bazar/movimiento', [
             'monto' => '10', 'tipo' => 'ingreso', 'unidad_id' => UnidadNegocio::idPorSlug('pampaflow'), 'cuenta_id' => $caja->id,
         ])->assertStatus(422);
+    }
+
+    public function test_gasto_de_pampaflow_con_rubro_nuevo(): void
+    {
+        $caja = Cuenta::where('nombre', 'Caja PampaFlow')->first();
+        $antes = $caja->saldo;
+        $this->actingAs($this->admin)->post('/pampaflow/gastos', [
+            'monto' => '15.000', 'tipo' => 'gasto_variable', 'unidad_id' => $caja->unidad_id, 'cuenta_id' => $caja->id,
+            'rubro_nuevo' => '  Dominios  ', 'fecha' => now()->toDateString(),
+        ])->assertRedirect()->assertSessionHas('grupo');
+
+        $cat = Categoria::where('unidad_id', $caja->unidad_id)->where('nombre', 'Dominios')->where('tipo_movimiento', 'gasto_variable')->first();
+        $this->assertNotNull($cat);
+        $this->assertSame($cat->id, Movimiento::where('categoria_id', $cat->id)->value('categoria_id'));
+        $this->assertEqualsWithDelta($antes - 15000, $caja->fresh()->saldo, 0.001);
+        $this->actingAs($this->admin)->get('/pampaflow')->assertOk()->assertSee('Dominios')->assertSee('Cargar gasto');
+
+        // Solo gastos (no ingresos) y solo de PampaFlow.
+        $this->actingAs($this->admin)->post('/pampaflow/gastos', [
+            'monto' => '10', 'tipo' => 'ingreso', 'unidad_id' => $caja->unidad_id, 'cuenta_id' => $caja->id,
+        ])->assertSessionHasErrors('tipo');
+        $this->actingAs($this->admin)->post('/pampaflow/gastos', [
+            'monto' => '10', 'tipo' => 'gasto_variable', 'unidad_id' => UnidadNegocio::idPorSlug('bazar'), 'cuenta_id' => $caja->id,
+        ])->assertStatus(422);
+    }
+
+    public function test_servicio_mensual_de_pampaflow_crea_vencimiento_pagado(): void
+    {
+        $caja = Cuenta::where('nombre', 'Caja PampaFlow')->first();
+        $datos = [
+            'monto' => '8.500', 'tipo' => 'gasto_variable', 'unidad_id' => $caja->unidad_id, 'cuenta_id' => $caja->id,
+            'rubro_nuevo' => 'Hosting', 'fecha' => '2027-03-12', 'mensual' => '1',
+        ];
+        $this->actingAs($this->admin)->post('/pampaflow/gastos', $datos)->assertRedirect()->assertSessionHasNoErrors();
+
+        $gasto = GastoFijo::where('nombre', 'Hosting')->first();
+        $this->assertNotNull($gasto);
+        $this->assertSame(12, (int) $gasto->dia_vencimiento);
+        $this->assertSame('gasto_fijo', $gasto->categoria->tipo_movimiento->value);
+        $pago = PagoFijoMes::where('gasto_fijo_id', $gasto->id)->where('periodo', '2027-03')->first();
+        $this->assertSame('pagado', $pago->estado);
+        $this->assertEqualsWithDelta(-8500, (float) $pago->movimiento->monto, 0.001);
+
+        // Un segundo pago del mismo servicio en el mes no duplica la plantilla.
+        $this->actingAs($this->admin)->post('/pampaflow/gastos', $datos)->assertSessionHasNoErrors();
+        $this->assertSame(1, GastoFijo::where('nombre', 'Hosting')->count());
+        $this->assertSame(2, Movimiento::where('categoria_id', $gasto->categoria_id)->count());
     }
 
     public function test_categoria_de_otra_unidad_es_rechazada(): void

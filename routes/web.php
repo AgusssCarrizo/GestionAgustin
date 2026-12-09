@@ -72,6 +72,7 @@ Route::middleware('auth')->group(function () {
 
         // PampaFlow: socios y proyectos
         Route::get('/pampaflow', [PampaFlowController::class, 'index'])->name('pampaflow.index');
+        Route::post('/pampaflow/gastos', [PampaFlowController::class, 'storeGasto'])->name('pampaflow.gastos.store');
         Route::post('/pampaflow/socios', [PampaFlowController::class, 'storeSocio'])->name('pampaflow.socios.store');
         Route::get('/pampaflow/socios/{socio}/editar', [PampaFlowController::class, 'editSocio'])->name('pampaflow.socios.edit');
         Route::put('/pampaflow/socios/{socio}', [PampaFlowController::class, 'updateSocio'])->name('pampaflow.socios.update');
