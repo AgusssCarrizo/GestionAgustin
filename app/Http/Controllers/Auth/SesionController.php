@@ -22,7 +22,8 @@ class SesionController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
-        $clave = Str::lower($cred['email']).'|'.$request->ip();
+        $cred['email'] = Str::lower(trim($cred['email']));
+        $clave = $cred['email'].'|'.$request->ip();
         if (RateLimiter::tooManyAttempts($clave, 5)) {
             throw ValidationException::withMessages(['email' => 'Demasiados intentos. Probá de nuevo en '.RateLimiter::availableIn($clave).' segundos.']);
         }

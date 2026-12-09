@@ -38,6 +38,14 @@ class PantallasTest extends TestCase
         $this->assertAuthenticatedAs($this->admin);
     }
 
+    public function test_login_no_distingue_mayusculas_en_el_email(): void
+    {
+        User::create(['name' => 'Agus', 'email' => 'Agus@Gestion.com', 'password' => 'clave-segura-123', 'rol' => 'admin']);
+        $this->assertDatabaseHas('users', ['email' => 'agus@gestion.com']);
+        $this->post('/login', ['email' => 'AGUS@gestion.COM ', 'password' => 'clave-segura-123'])->assertRedirect('/');
+        $this->assertAuthenticated();
+    }
+
     public function test_login_incorrecto(): void
     {
         $this->post('/login', ['email' => 'admin@gestion.local', 'password' => 'mala'])->assertSessionHasErrors('email');

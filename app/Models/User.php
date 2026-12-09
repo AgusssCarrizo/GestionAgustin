@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\RolUsuario;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -25,6 +26,12 @@ class User extends Authenticatable
             'password' => 'hashed',
             'rol' => RolUsuario::class,
         ];
+    }
+
+    /** Emails en minúsculas: PostgreSQL compara texto distinguiendo mayúsculas. */
+    protected function email(): Attribute
+    {
+        return Attribute::make(set: fn (?string $v) => $v === null ? null : mb_strtolower(trim($v)));
     }
 
     public function unidad(): BelongsTo

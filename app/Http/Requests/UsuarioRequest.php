@@ -21,6 +21,11 @@ class UsuarioRequest extends BaseRequest
         ];
     }
 
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['email' => mb_strtolower(trim((string) $this->input('email')))]);
+    }
+
     public function attributes(): array
     {
         return ['name' => 'nombre', 'email' => 'email', 'password' => 'contraseña', 'unidad_id' => 'unidad'];
