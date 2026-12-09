@@ -28,6 +28,13 @@ class InicializarTest extends TestCase
         $this->assertSame($hash, User::first()->fresh()->password);
     }
 
+    public function test_quita_espacios_y_comillas_de_la_clave(): void
+    {
+        config(['app.admin.email' => 'yo@test.com', 'app.admin.password' => ' "clave-larga-123" ']);
+        $this->artisan('sistema:inicializar')->assertSuccessful();
+        $this->assertTrue(Hash::check('clave-larga-123', User::where('email', 'yo@test.com')->value('password')));
+    }
+
     public function test_reset_de_contrasena_desde_variables(): void
     {
         $this->seed(DatabaseSeeder::class);

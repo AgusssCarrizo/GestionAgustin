@@ -13,7 +13,13 @@ Artisan::command('inspire', function () {
  * la estructura base si la base está vacía: nunca pisa datos reales).
  */
 Artisan::command('sistema:inicializar', function () {
-    $clave = (string) config('app.admin.password');
+    $original = (string) config('app.admin.password');
+    // Tolerar errores típicos al cargar la variable en el panel: espacios o comillas alrededor.
+    $clave = trim(trim($original), "\"'");
+    if ($clave !== $original) {
+        $this->warn('ADMIN_PASSWORD tenía espacios o comillas alrededor: se quitaron.');
+    }
+    $this->line('ADMIN_PASSWORD: '.mb_strlen($clave).' caracteres; empieza con mayúscula: '.(preg_match('/^\p{Lu}/u', $clave) ? 'sí' : 'no').'.');
     $claveValida = ! app()->isProduction() || (strlen($clave) >= 10 && $clave !== 'cambiar-esta-clave');
 
     if (User::query()->exists()) {
